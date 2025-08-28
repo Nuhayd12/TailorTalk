@@ -239,7 +239,30 @@ class GoogleCalendarService:
         except HttpError as error:
             print(f"📅 Calendar API error: {error}")
             return self._demo_busy_periods(start_date, end_date)
-    
+
+    def list_calendars(self) -> List[Dict[str, Any]]:
+        """
+        List all calendars accessible by the authenticated user.
+        Returns a list of dicts: [{"id": ..., "summary": ...}, ...]
+        """
+        if not self.service:
+            # Demo mode fallback
+            return [
+                {"id": "primary", "summary": "Primary Calendar"},
+                {"id": "work_demo", "summary": "Work Calendar (Demo)"},
+                {"id": "shared_demo", "summary": "Shared Calendar (Demo)"},
+            ]
+
+        try:
+            calendars_result = self.service.calendarList().list().execute()
+            return [
+                {"id": cal["id"], "summary": cal.get("summary", "Unnamed")}
+                for cal in calendars_result.get("items", [])
+            ]
+        except HttpError as error:
+            print(f"📅 Calendar API error listing calendars: {error}")
+            return []
+
     def _demo_busy_periods(self, start_date: datetime, end_date: datetime) -> List[Dict[str, Any]]:
         """Generate demo busy periods for demonstration"""
         busy_periods = []
